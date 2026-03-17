@@ -6,7 +6,6 @@ export function makeInitialState() {
   return {
     settings: {
       dayStart: '09:00',
-      rolloverRule: 'nextDay',
       defaultFocusMin: 50
     },
     tasks: [
@@ -18,7 +17,6 @@ export function makeInitialState() {
         priority: 'high',
         dueDate: today,
         estimateMin: 45,
-        tags: ['문서'],
         link: '',
         top3Rank: 1,
         createdAt: new Date().toISOString(),
@@ -33,7 +31,6 @@ export function makeInitialState() {
         priority: 'mid',
         dueDate: today,
         estimateMin: 90,
-        tags: ['개발'],
         link: '',
         top3Rank: 2,
         createdAt: new Date().toISOString(),
@@ -48,7 +45,6 @@ export function makeInitialState() {
         priority: 'low',
         dueDate: today,
         estimateMin: 30,
-        tags: ['건강'],
         link: '',
         top3Rank: 3,
         createdAt: new Date().toISOString(),
@@ -109,4 +105,3 @@ export function makeInitialState() {
     }
   };
 }
-

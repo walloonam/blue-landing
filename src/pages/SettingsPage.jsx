@@ -39,10 +39,11 @@ export default function SettingsPage() {
         <div className="panel-head">
           <div>
             <p className="eyebrow">설정</p>
-            <h1>로컬 전용</h1>
+            <h1>기본 설정</h1>
           </div>
           <span className="pill">서버 전송 없음</span>
         </div>
+        <p className="helper">자주 바꾸는 값만 남겼습니다. 나머지는 설정 화면을 복잡하게 만들지 않도록 제외합니다.</p>
 
         <div className="form-grid">
           <label>
@@ -52,14 +53,6 @@ export default function SettingsPage() {
               <option value="08:00">08:00</option>
               <option value="09:00">09:00</option>
               <option value="10:00">10:00</option>
-            </select>
-          </label>
-          <label>
-            롤오버 규칙
-            <select value={state.settings.rolloverRule} onChange={(e) => dispatch({ type: 'SETTINGS_SET', patch: { rolloverRule: e.target.value } })}>
-              <option value="nextDay">미완료는 내일로</option>
-              <option value="week">미완료는 이번주로</option>
-              <option value="none">자동 이동 없음</option>
             </select>
           </label>
           <label>
@@ -108,14 +101,14 @@ export default function SettingsPage() {
         <div className="divider-h"></div>
 
         <div className="panel-subhead">
-          <h2>Dooray</h2>
-          <p className="muted">초기에는 연동 대신 링크/수동 가져오기를 권장합니다.</p>
+          <h2>주의할 점</h2>
+          <p className="muted">이 앱은 브라우저 로컬 저장을 사용합니다. 브라우저 데이터를 지우기 전에는 백업 파일을 먼저 보관하세요.</p>
         </div>
 
         <ul className="clean-list compact">
-          <li><span>Dooray 링크를 할 일에 붙이기</span><em>지원</em></li>
-          <li><span>텍스트 붙여넣기 파싱</span><em>2차</em></li>
-          <li><span>API 연동(읽기)</span><em>정책 확인 후</em></li>
+          <li><span>기기 변경 전 백업 내보내기</span><em>권장</em></li>
+          <li><span>가져오기 전 기존 데이터 확인</span><em>권장</em></li>
+          <li><span>초기화 전 JSON 백업 보관</span><em>권장</em></li>
         </ul>
       </article>
     </section>

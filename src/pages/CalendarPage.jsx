@@ -13,6 +13,7 @@ function kindToClass(kind) {
 export default function CalendarPage() {
   const { state, dispatch } = useAppStore();
   const [selectedTaskId, setSelectedTaskId] = useState(state.tasks.find((t) => t.status !== 'done')?.id || '');
+  const [notice, setNotice] = useState('');
   const monday = startOfWeekISO(new Date());
   const days = DAY_LABELS.map((label, idx) => ({ label, date: toISODate(addDays(monday, idx)) }));
 
@@ -40,6 +41,7 @@ export default function CalendarPage() {
       title: t.title,
       taskId: t.id
     });
+    setNotice(`${t.title} 일정을 ${date}에 배치했습니다.`);
   }
 
   return (
@@ -47,12 +49,12 @@ export default function CalendarPage() {
       <article className="panel">
         <div className="panel-head">
           <div>
-            <p className="eyebrow">캘린더</p>
-            <h1>주간 블록</h1>
+            <p className="eyebrow">배치</p>
+            <h1>이번 주 배치</h1>
           </div>
           <button
             className="primary-btn"
-            onClick={() =>
+            onClick={() => {
               dispatch({
                 type: 'BLOCK_ADD',
                 date: toISODate(new Date()),
@@ -60,12 +62,15 @@ export default function CalendarPage() {
                 durationMin: state.settings.defaultFocusMin,
                 kind: 'focus',
                 title: '집중 블록'
-              })
-            }
+              });
+              setNotice('오늘 일정에 기본 집중 블록을 추가했습니다.');
+            }}
           >
             집중 블록
           </button>
         </div>
+        <p className="helper">캘린더는 편집 화면이 아니라 배치 결과를 보는 곳입니다. 필요한 일만 시간으로 옮겨둡니다.</p>
+        {notice ? <p className="helper helper-strong">{notice}</p> : null}
 
         <div className="week">
           {days.map((d) => (
@@ -82,7 +87,7 @@ export default function CalendarPage() {
         </div>
 
         <details className="disclosure">
-          <summary>블록 만들기(접기)</summary>
+          <summary>할 일을 시간으로 옮기기</summary>
           <div className="disclosure-body">
             <div className="form-grid">
               <label>
@@ -108,7 +113,7 @@ export default function CalendarPage() {
                 </select>
               </label>
             </div>
-            <p className="helper">MVP는 드래그 대신 선택 방식. 다음 단계에서 드래그&드롭.</p>
+            <p className="helper">복잡한 드래그 대신, 필요한 할 일만 골라서 주간 계획에 배치합니다.</p>
           </div>
         </details>
       </article>

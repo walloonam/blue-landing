@@ -1,6 +1,6 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../store/AppStore.jsx';
-import { addDays, clamp, minutesFromHHMM, toISODate } from '../store/utils.js';
+import { addDays, clamp, minutesFromHHMM, toISODate, uid } from '../store/utils.js';
 
 const FILTERS = [
   ['today', '오늘'],
@@ -33,6 +33,7 @@ export default function TasksPage() {
   const today = toISODate(new Date());
   const [filter, setFilter] = useState('today');
   const [selectedId, setSelectedId] = useState(state.tasks[0]?.id || null);
+  const [notice, setNotice] = useState('');
 
   const list = useMemo(() => {
     const tasks = state.tasks.slice();
@@ -44,8 +45,22 @@ export default function TasksPage() {
     return state.tasks.find((t) => t.id === selectedId) || list[0] || null;
   }, [state.tasks, selectedId, list]);
 
+  useEffect(() => {
+    if (!list.length) {
+      setSelectedId(null);
+      return;
+    }
+
+    const stillVisible = list.some((t) => t.id === selectedId);
+    if (!stillVisible) setSelectedId(list[0].id);
+  }, [list, selectedId]);
+
   function addTask() {
-    dispatch({ type: 'TASK_ADD', title: '새 할 일', bucket: filter === 'done' ? 'inbox' : filter, priority: 'mid' });
+    const id = uid('task');
+    const bucket = filter === 'done' ? 'inbox' : filter;
+    dispatch({ type: 'TASK_ADD', id, title: '새 할 일', bucket, priority: 'mid' });
+    setSelectedId(id);
+    setNotice('새 할 일을 만들었습니다. 바로 내용을 정리해보세요.');
   }
 
   function updateSelected(patch) {
@@ -65,12 +80,23 @@ export default function TasksPage() {
       title: selected.title,
       taskId: selected.id
     });
+    setNotice('선택한 할 일을 캘린더 블록으로 추가했습니다.');
   }
 
   function moveToTomorrow() {
     if (!selected) return;
     const t = addDays(new Date(), 1);
     updateSelected({ bucket: 'today', dueDate: toISODate(t) });
+    setNotice('선택한 할 일을 내일 할 일로 옮겼습니다.');
+  }
+
+  function deleteSelected() {
+    if (!selected) return;
+    const currentIndex = list.findIndex((t) => t.id === selected.id);
+    const fallback = list[currentIndex + 1] || list[currentIndex - 1] || null;
+    dispatch({ type: 'TASK_DELETE', id: selected.id });
+    setSelectedId(fallback?.id || null);
+    setNotice('선택한 할 일을 삭제했습니다.');
   }
 
   return (
@@ -78,15 +104,24 @@ export default function TasksPage() {
       <article className="panel">
         <div className="panel-head">
           <div>
-            <p className="eyebrow">할 일</p>
-            <h1>리스트</h1>
+            <p className="eyebrow">정리</p>
+            <h1>할 일 정리</h1>
           </div>
           <button className="primary-btn" onClick={addTask}>추가</button>
         </div>
+        <p className="helper">이 화면은 정리용입니다. 제목, 우선순위, 마감일을 다듬고 필요한 일만 오늘과 캘린더로 보냅니다.</p>
+        {notice ? <p className="helper helper-strong">{notice}</p> : null}
 
         <div className="tabs">
           {FILTERS.map(([key, label]) => (
-            <button key={key} className={`tab${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
+            <button
+              key={key}
+              className={`tab${filter === key ? ' active' : ''}`}
+              onClick={() => {
+                setFilter(key);
+                setNotice('');
+              }}
+            >
               {label}
             </button>
           ))}
@@ -109,15 +144,15 @@ export default function TasksPage() {
               </button>
             ))
           ) : (
-            <p className="helper">표시할 할 일이 없습니다.</p>
+            <p className="helper">이 버킷에는 아직 할 일이 없습니다. 새 할 일을 추가해서 정리를 시작하세요.</p>
           )}
         </div>
 
         <details className="disclosure" open>
-          <summary>편집(선택한 할 일)</summary>
+          <summary>선택한 할 일 정리</summary>
           <div className="disclosure-body">
             {!selected ? (
-              <p className="helper">할 일을 선택하세요.</p>
+              <p className="helper">왼쪽 목록에서 할 일을 고르거나 새로 추가하면 여기서 바로 정리할 수 있습니다.</p>
             ) : (
               <>
                 <div className="form-grid">
@@ -166,8 +201,8 @@ export default function TasksPage() {
                   <button className="ghost-btn" onClick={() => dispatch({ type: 'TASK_SET_TOP3', id: selected.id, rank: 1 })}>Top1</button>
                   <button className="ghost-btn" onClick={() => dispatch({ type: 'TASK_SET_TOP3', id: selected.id, rank: 2 })}>Top2</button>
                   <button className="ghost-btn" onClick={() => dispatch({ type: 'TASK_SET_TOP3', id: selected.id, rank: 3 })}>Top3</button>
-                  <button className="primary-btn" onClick={blockSelected}>시간 블록</button>
-                  <button className="ghost-btn" onClick={() => dispatch({ type: 'TASK_DELETE', id: selected.id })}>삭제</button>
+                  <button className="primary-btn" onClick={blockSelected}>캘린더에 배치</button>
+                  <button className="ghost-btn" onClick={deleteSelected}>삭제</button>
                 </div>
               </>
             )}

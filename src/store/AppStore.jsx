@@ -20,14 +20,13 @@ function reducer(state, action) {
     case 'TASK_ADD': {
       const now = new Date().toISOString();
       const task = {
-        id: uid('task'),
+        id: action.id || uid('task'),
         title: action.title?.trim() || '새 할 일',
         bucket: action.bucket || 'inbox',
         status: 'todo',
         priority: action.priority || 'mid',
         dueDate: action.dueDate || null,
         estimateMin: action.estimateMin ?? null,
-        tags: action.tags || [],
         link: action.link || '',
         top3Rank: null,
         createdAt: now,
@@ -158,4 +157,3 @@ export function useAppStore() {
   if (!ctx) throw new Error('useAppStore must be used within AppStoreProvider');
   return ctx;
 }
-

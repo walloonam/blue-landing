@@ -50,11 +50,12 @@ export default function TodayPage() {
       <article className="panel">
         <div className="panel-head">
           <div>
-            <p className="eyebrow">오늘</p>
-            <h1>Top 3</h1>
+            <p className="eyebrow">실행</p>
+            <h1>지금 할 일</h1>
           </div>
-          <div className="pill">로컬 저장</div>
+          <div className="pill">먼저 볼 것만 표시</div>
         </div>
+        <p className="helper">이 화면에서는 결정만 빠르게 합니다. 정리는 할 일 화면에서, 배치는 캘린더에서 진행합니다.</p>
 
         <div className="top3">
           {[1, 2, 3].map((rank) => {
@@ -63,9 +64,9 @@ export default function TodayPage() {
               return (
                 <div className="row" key={rank}>
                   <input type="checkbox" disabled />
-                  <span className="muted">Top {rank} 비어 있음</span>
-                  <b className="tag mid">중간</b>
-                  <span className="pill">선택</span>
+                  <span className="muted">아직 Top {rank}가 비어 있습니다</span>
+                  <b className="tag mid">미정</b>
+                  <span className="pill">할 일 화면에서 지정</span>
                 </div>
               );
             }
@@ -94,7 +95,7 @@ export default function TodayPage() {
 
         <div className="panel-subhead">
           <h2>다음 블록</h2>
-          <p className="muted">지금 필요한 것만 보여줍니다.</p>
+          <p className="muted">오늘 일정 중 바로 이어질 것만 간단히 봅니다.</p>
         </div>
 
         {nextBlocks.length ? (
@@ -111,7 +112,7 @@ export default function TodayPage() {
         )}
 
         <details className="disclosure">
-          <summary>인박스(접기)</summary>
+          <summary>빠른 인박스</summary>
           <div className="disclosure-body">
             <div className="inbox-row" style={{ marginTop: 0 }}>
               <input
@@ -124,7 +125,7 @@ export default function TodayPage() {
                 placeholder='할 일을 빠르게 입력 (예: "메일 답장")'
               />
               <button className="primary-btn" onClick={addInbox}>
-                추가
+                인박스에 넣기
               </button>
             </div>
 
@@ -140,35 +141,14 @@ export default function TodayPage() {
                       className="ghost-btn"
                       onClick={() => dispatch({ type: 'TASK_UPDATE', id: t.id, patch: { bucket: 'today' } })}
                     >
-                      오늘로
+                      오늘 할 일로
                     </button>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="helper">인박스가 비어 있습니다.</p>
+              <p className="helper">인박스가 비어 있습니다. 떠오르는 일은 여기부터 짧게 담아두세요.</p>
             )}
-          </div>
-        </details>
-
-        <details className="disclosure">
-          <summary>집중 타이머(접기)</summary>
-          <div className="disclosure-body">
-            <div className="timer" style={{ marginTop: 0 }}>
-              <div className="timer-face">
-                <strong>{String(state.settings.defaultFocusMin).padStart(2, '0')}:00</strong>
-                <p className="muted">기본 집중 세션</p>
-              </div>
-              <div className="btn-row">
-                <button className="ghost-btn" onClick={() => dispatch({ type: 'SETTINGS_SET', patch: { defaultFocusMin: 50 } })}>
-                  50분
-                </button>
-                <button className="ghost-btn" onClick={() => dispatch({ type: 'SETTINGS_SET', patch: { defaultFocusMin: 90 } })}>
-                  90분
-                </button>
-                <button className="primary-btn">시작</button>
-              </div>
-            </div>
           </div>
         </details>
       </article>

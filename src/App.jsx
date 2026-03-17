@@ -1,4 +1,4 @@
-﻿import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+﻿import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import TodayPage from './pages/TodayPage';
 import TasksPage from './pages/TasksPage';
 import CalendarPage from './pages/CalendarPage';
@@ -16,7 +16,49 @@ const MENUS = [
   { to: '/settings', label: '설정/백업' }
 ];
 
+const PAGE_META = {
+  '/today': {
+    eyebrow: 'Execute',
+    title: '지금 해야 할 일만 바로 보는 화면',
+    description: '오늘은 실행에만 집중합니다. 중요한 3개와 바로 이어지는 블록만 먼저 확인합니다.',
+    actions: [{ to: '/tasks', label: '할 일 정리하러 가기' }]
+  },
+  '/tasks': {
+    eyebrow: 'Organize',
+    title: '흩어진 일을 오늘 할 일로 정리하는 화면',
+    description: '여기서 제목, 우선순위, 마감일을 정리하고 필요한 일만 시간 블록으로 넘깁니다.',
+    actions: [{ to: '/calendar', label: '시간 배치하러 가기' }]
+  },
+  '/calendar': {
+    eyebrow: 'Schedule',
+    title: '정리한 일을 시간에 배치하는 화면',
+    description: '캘린더는 복잡한 편집보다 배치 결과를 확인하는 데 집중합니다.',
+    actions: [{ to: '/today', label: '오늘 실행 보러 가기' }]
+  },
+  '/routines': {
+    eyebrow: 'Consistency',
+    title: '짧게 체크하고 넘어가는 루틴 화면',
+    description: '루틴은 길게 관리하지 않고, 오늘 체크와 주간 진척도만 빠르게 확인합니다.',
+    actions: [{ to: '/reflection', label: '회고로 넘어가기' }]
+  },
+  '/reflection': {
+    eyebrow: 'Daily Notes',
+    title: '하루를 3문장으로 끝내는 화면',
+    description: '회고는 길게 쓰지 않습니다. 오늘 마무리에 필요한 내용만 남깁니다.',
+    actions: [{ to: '/today', label: '오늘 화면으로 돌아가기' }]
+  },
+  '/settings': {
+    eyebrow: 'Local First',
+    title: '꼭 필요한 설정과 백업만 다루는 화면',
+    description: '자주 쓰는 값과 백업만 남겨서, 설정 화면도 복잡하지 않게 유지합니다.',
+    actions: [{ to: '/tasks', label: '할 일 화면으로 가기' }]
+  }
+};
+
 function AppLayout({ children }) {
+  const location = useLocation();
+  const pageMeta = PAGE_META[location.pathname] || PAGE_META['/today'];
+
   return (
     <div className="tool-shell">
       <div className="backdrop"></div>
@@ -49,13 +91,18 @@ function AppLayout({ children }) {
 
       <div className="workspace">
         <header className="topbar">
-          <div>
-            <p className="eyebrow">내 작업실</p>
-            <h2>데일리 컨트롤 센터</h2>
+          <div className="topbar-copy">
+            <p className="eyebrow">{pageMeta.eyebrow}</p>
+            <h2>{pageMeta.title}</h2>
+            <p className="topbar-description">{pageMeta.description}</p>
           </div>
           <div className="toolbar-actions">
-            <button className="ghost-btn">리마인더 2</button>
-            <button className="primary-btn">새 할 일</button>
+            <span className="pill shell-role">한 화면 한 목표</span>
+            {pageMeta.actions.map((action) => (
+              <NavLink key={action.to} to={action.to} className="primary-btn">
+                {action.label}
+              </NavLink>
+            ))}
           </div>
         </header>
 
